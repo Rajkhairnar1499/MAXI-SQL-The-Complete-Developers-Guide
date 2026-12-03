@@ -81,13 +81,6 @@
         margin: 0 auto;
       }
       .brand {
-        width: 100%;
-        padding: 0;
-        border: 0;
-        background: transparent;
-        color: inherit;
-        text-align: left;
-        cursor: pointer;
         display: flex;
         align-items: center;
         gap: 12px;
@@ -112,11 +105,6 @@
         font-size: 15px;
         line-height: 1.35;
         color: #1d2d43;
-      }
-      .brand:focus-visible {
-        outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent);
-        outline-offset: 5px;
-        border-radius: 10px;
       }
       .brand-subtitle {
         display: block;
@@ -710,6 +698,27 @@
         display: none;
       }
       @media (max-width: 950px) {
+        .app.mobile-open .mobile-hide-sidebar {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          position: fixed;
+          top: 12px;
+          right: 16px;
+          z-index: 1002;
+          min-height: 36px;
+          padding: 7px 11px;
+          border: 1px solid var(--border);
+          border-radius: 8px;
+          background: #fff;
+          color: #42536a;
+          font-size: 12px;
+          font-weight: 800;
+          line-height: 1;
+          white-space: nowrap;
+          box-shadow: 0 3px 12px rgba(15, 23, 42, 0.12);
+          cursor: pointer;
+        }
         .sidebar {
           transform: translateX(-100%);
           box-shadow: 10px 0 35px #17223518;
@@ -727,6 +736,7 @@
           z-index: 25;
           display: flex;
           align-items: center;
+          position: relative;
           gap: 10px;
           min-height: 58px;
           margin: -20px -22px 20px;
@@ -737,24 +747,45 @@
           -webkit-backdrop-filter: blur(12px);
           backdrop-filter: blur(12px);
         }
-        .mobile-menu {
+        .mobile-menu,
+        .mobile-hide-sidebar {
           border: 1px solid var(--border);
           background: #fff;
           border-radius: 8px;
           padding: 7px 10px;
           color: var(--primary);
           font-weight: 800;
+          cursor: pointer;
+          white-space: nowrap;
+          flex: 0 0 auto;
+        }
+        .mobile-hide-sidebar {
+          display: none;
         }
         .mobile-title {
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+          width: calc(100% - 160px);
+          max-width: 260px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          text-align: center;
           font-size: 12px;
           font-weight: 800;
           color: #30445e;
+          pointer-events: none;
         }
         .topbar {
           margin-bottom: 16px;
         }
       }
       @media (max-width: 620px) {
+        .app.mobile-open .mobile-hide-sidebar {
+          top: 10px;
+          right: 10px;
+        }
         .main {
           padding: 15px 14px 40px;
         }
@@ -764,9 +795,15 @@
           padding: 9px 14px;
           gap: 9px;
         }
-        .mobile-menu {
+        .mobile-menu,
+        .mobile-hide-sidebar {
           flex: 0 0 auto;
-          padding: 7px 9px;
+          padding: 7px 8px;
+          font-size: 11px;
+        }
+        .mobile-hide-sidebar {
+          top: 10px;
+          right: 10px;
         }
         .mobile-title {
           overflow: hidden;
@@ -914,19 +951,13 @@
         ☰
       </button>
       <aside class="sidebar" id="sidebar">
-        <button
-          class="brand"
-          id="sidebarBrandToggle"
-          type="button"
-          aria-label="Close sidebar"
-          title="Close sidebar"
-        >
-          <span class="brand-icon">Q&A</span>
-          <span>
-            <span class="brand-name">SQL INTERVIEW<br />HANDBOOK</span>
-            <span class="brand-subtitle">Developer Preparation Guide</span>
-          </span>
-        </button>
+        <div class="brand">
+          <div class="brand-icon">Q&A</div>
+          <div>
+            <div class="brand-name">SQL INTERVIEW<br />HANDBOOK</div>
+            <div class="brand-subtitle">Developer Preparation Guide</div>
+          </div>
+        </div>
         <div class="sidebar-label">Find a question</div>
         <input
           class="search-box"
@@ -1476,11 +1507,23 @@
         </button>
       </aside>
 
+      <button
+        class="mobile-hide-sidebar no-print"
+        id="mobileHideSidebar"
+        type="button"
+        aria-controls="sidebar"
+        aria-label="Hide chapters sidebar"
+      >
+        ✕ Hide Sidebar
+      </button>
+
       <main class="main" id="main">
         <div class="content">
           <div class="mobile-header">
-            <button class="mobile-menu" id="mobileMenu">☰ Menu</button
-            ><span class="mobile-title">SQL INTERVIEW HANDBOOK</span>
+            <button class="mobile-menu" id="mobileMenu" type="button">
+              ☰ Menu
+            </button>
+            <span class="mobile-title">SQL INTERVIEW HANDBOOK</span>
           </div>
           <div class="topbar">
             <div class="eyebrow">ALL ABOUT SQL · INTERVIEW PREPARATION</div>
@@ -13351,17 +13394,13 @@ WHERE customer_id = 42;</code></pre>
           .getElementById("mobileMenu")
           .addEventListener("click", () => app.classList.toggle("mobile-open"));
 
-        // Clicking the sidebar brand closes the drawer on mobile.
-        // On desktop, it collapses the sidebar; the existing top control remains unchanged.
+        // Close the mobile sidebar from the sticky header, even mid-scroll.
         document
-          .getElementById("sidebarBrandToggle")
+          .getElementById("mobileHideSidebar")
           .addEventListener("click", () => {
-            if (window.innerWidth <= 950) {
-              app.classList.remove("mobile-open");
-            } else {
-              app.classList.add("sidebar-collapsed");
-            }
+            app.classList.remove("mobile-open");
           });
+
         // Response headings behave as a single-open accordion.
         // Opening one response closes every other response; clicking the
         // currently open response collapses it and leaves all responses closed.
