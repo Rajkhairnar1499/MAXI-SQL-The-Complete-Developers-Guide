@@ -81,6 +81,13 @@
         margin: 0 auto;
       }
       .brand {
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
         display: flex;
         align-items: center;
         gap: 12px;
@@ -100,12 +107,19 @@
         letter-spacing: -1px;
       }
       .brand-name {
+        display: block;
         font-weight: 800;
         font-size: 15px;
         line-height: 1.35;
         color: #1d2d43;
       }
+      .brand:focus-visible {
+        outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent);
+        outline-offset: 5px;
+        border-radius: 10px;
+      }
       .brand-subtitle {
+        display: block;
         color: var(--muted);
         font-size: 11px;
         margin-top: 4px;
@@ -708,10 +722,20 @@
           padding: 20px 22px 55px;
         }
         .mobile-header {
+          position: sticky;
+          top: 0;
+          z-index: 25;
           display: flex;
           align-items: center;
           gap: 10px;
-          margin-bottom: 20px;
+          min-height: 58px;
+          margin: -20px -22px 20px;
+          padding: 10px 22px;
+          border-bottom: 1px solid var(--border);
+          background: rgba(255, 255, 255, 0.97);
+          box-shadow: 0 3px 12px #17223512;
+          -webkit-backdrop-filter: blur(12px);
+          backdrop-filter: blur(12px);
         }
         .mobile-menu {
           border: 1px solid var(--border);
@@ -733,6 +757,21 @@
       @media (max-width: 620px) {
         .main {
           padding: 15px 14px 40px;
+        }
+        .mobile-header {
+          min-height: 54px;
+          margin: -15px -14px 18px;
+          padding: 9px 14px;
+          gap: 9px;
+        }
+        .mobile-menu {
+          flex: 0 0 auto;
+          padding: 7px 9px;
+        }
+        .mobile-title {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
         .hero {
           padding: 21px 18px;
@@ -765,6 +804,10 @@
         }
       }
       @media print {
+        .back-to-top {
+          display: none !important;
+        }
+
         @page {
           size: A4;
           margin: 15mm;
@@ -817,7 +860,7 @@
         }
       }
 
-      /* Back to Top — integrated into the sidebar */
+      /* Sidebar Back-to-Top control */
       .back-to-top {
         position: sticky;
         bottom: 0;
@@ -826,36 +869,34 @@
         justify-content: center;
         gap: 9px;
         width: 100%;
-        min-height: 42px;
+        min-height: 44px;
         margin-top: 18px;
         padding: 10px 14px;
         border: 1px solid var(--primary);
         border-radius: 9px;
         background: var(--primary);
         color: #fff;
+        font: inherit;
         font-size: 12px;
         font-weight: 750;
         letter-spacing: 0.2px;
         cursor: pointer;
-        z-index: 2;
-        box-shadow: 0 4px 12px #17223518;
+        z-index: 5;
+        box-shadow: 0 -5px 14px #17223518;
         transition:
           background 0.2s ease,
           transform 0.2s ease,
           box-shadow 0.2s ease;
       }
-
       .back-to-top:hover {
         background: #205d40;
         transform: translateY(-2px);
         box-shadow: 0 6px 16px #17223524;
       }
-
       .back-to-top:focus-visible {
         outline: 3px solid #28734f55;
         outline-offset: 3px;
       }
-
       @media (prefers-reduced-motion: reduce) {
         .back-to-top {
           transition: none;
@@ -873,13 +914,19 @@
         ☰
       </button>
       <aside class="sidebar" id="sidebar">
-        <div class="brand">
-          <div class="brand-icon">Q&A</div>
-          <div>
-            <div class="brand-name">SQL INTERVIEW<br />HANDBOOK</div>
-            <div class="brand-subtitle">Developer Preparation Guide</div>
-          </div>
-        </div>
+        <button
+          class="brand"
+          id="sidebarBrandToggle"
+          type="button"
+          aria-label="Close sidebar"
+          title="Close sidebar"
+        >
+          <span class="brand-icon">Q&A</span>
+          <span>
+            <span class="brand-name">SQL INTERVIEW<br />HANDBOOK</span>
+            <span class="brand-subtitle">Developer Preparation Guide</span>
+          </span>
+        </button>
         <div class="sidebar-label">Find a question</div>
         <input
           class="search-box"
@@ -1419,36 +1466,6 @@
         </div>
         <button
           id="backToTop"
-          onclick="
-            (function () {
-              var behavior =
-                window.matchMedia &&
-                window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                  ? 'auto'
-                  : 'smooth';
-
-              // Reset the document's actual scrolling element.
-              var pageScroller =
-                document.scrollingElement || document.documentElement;
-              if (pageScroller)
-                pageScroller.scrollTo({ top: 0, left: 0, behavior: behavior });
-              window.scrollTo({ top: 0, left: 0, behavior: behavior });
-              document.documentElement.scrollTop = 0;
-              document.body.scrollTop = 0;
-
-              // Reset the independently scrollable sidebar and any other
-              // scrollable containers in the page.
-              document.querySelectorAll('body *').forEach(function (element) {
-                var style = window.getComputedStyle(element);
-                if (
-                  /(auto|scroll)/.test(style.overflowY) ||
-                  /(auto|scroll)/.test(style.overflow)
-                ) {
-                  element.scrollTo({ top: 0, left: 0, behavior: behavior });
-                }
-              });
-            })()
-          "
           class="back-to-top"
           type="button"
           aria-label="Back to top"
@@ -13183,6 +13200,30 @@ WHERE customer_id = 42;</code></pre>
       </main>
     </div>
     <script>
+      const backToTopButton = document.getElementById("backToTop");
+      backToTopButton?.addEventListener("click", () => {
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)")
+          .matches
+          ? "auto"
+          : "smooth";
+
+        const pageScroller = document.scrollingElement;
+        pageScroller?.scrollTo({ top: 0, left: 0, behavior });
+        window.scrollTo({ top: 0, left: 0, behavior });
+
+        document.querySelectorAll("body *").forEach((element) => {
+          const style = window.getComputedStyle(element);
+          if (
+            /(auto|scroll)/.test(style.overflowY) ||
+            /(auto|scroll)/.test(style.overflow)
+          ) {
+            element.scrollTo({ top: 0, left: 0, behavior });
+          }
+        });
+
+        document.getElementById("app")?.classList.remove("mobile-open");
+      });
+
       (() => {
         const app = document.getElementById("app");
         const sidebar = document.getElementById("sidebar");
@@ -13309,6 +13350,18 @@ WHERE customer_id = 42;</code></pre>
         document
           .getElementById("mobileMenu")
           .addEventListener("click", () => app.classList.toggle("mobile-open"));
+
+        // Clicking the sidebar brand closes the drawer on mobile.
+        // On desktop, it collapses the sidebar; the existing top control remains unchanged.
+        document
+          .getElementById("sidebarBrandToggle")
+          .addEventListener("click", () => {
+            if (window.innerWidth <= 950) {
+              app.classList.remove("mobile-open");
+            } else {
+              app.classList.add("sidebar-collapsed");
+            }
+          });
         // Response headings behave as a single-open accordion.
         // Opening one response closes every other response; clicking the
         // currently open response collapses it and leaves all responses closed.
