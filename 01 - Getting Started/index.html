@@ -3,7 +3,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta
       content="A comprehensive visual learning handbook covering databases, SQL, MySQL and PostgreSQL for developers transitioning from MongoDB."
       name="description"
@@ -1158,7 +1158,15 @@
           justify-content: space-between;
         }
       }
-    </style>
+    
+      /* Match the Q&A page's fixed-scale mobile interaction: allow panning, disable pinch zoom. */
+      @media (max-width: 950px) {
+        html,
+        body {
+          touch-action: pan-x pan-y;
+        }
+      }
+</style>
   </head>
   <body>
     <div class="app">
